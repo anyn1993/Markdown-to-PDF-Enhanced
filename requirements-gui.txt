@@ -1,0 +1,7 @@
+# Requirements for PDF Converter GUI
+# Standard library modules are used (tkinter, threading, base64, subprocess)
+# No additional packages needed for basic functionality
+
+# For building .exe
+pyinstaller>=6.0.0
+
