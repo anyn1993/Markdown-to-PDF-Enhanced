@@ -29,7 +29,14 @@ class PDFConverterApp:
         self.is_processing = False
         
         # Set default CSS and logo paths
-        script_dir = os.path.dirname(os.path.abspath(__file__))
+        # When running as .exe, PyInstaller extracts files to sys._MEIPASS
+        if getattr(sys, 'frozen', False):
+            # Running as bundled executable
+            script_dir = sys._MEIPASS
+        else:
+            # Running as script
+            script_dir = os.path.dirname(os.path.abspath(__file__))
+        
         default_css = os.path.join(script_dir, "style.css")
         default_logo = os.path.join(script_dir, "logo.png")
         
@@ -138,10 +145,9 @@ class PDFConverterApp:
         )
         if filename:
             self.input_file.set(filename)
-            # Auto-set output file
-            if not self.output_file.get():
-                output_path = Path(filename).with_suffix('.pdf')
-                self.output_file.set(str(output_path))
+            # Auto-set output file (always update, not just first time)
+            output_path = Path(filename).with_suffix('.pdf')
+            self.output_file.set(str(output_path))
             self.status_text.set(f"Selected: {Path(filename).name}")
     
     def select_output_file(self):
@@ -254,8 +260,11 @@ class PDFConverterApp:
         input_file = self.input_file.get()
         temp_html = str(Path(input_file).with_suffix('.temp.html'))
         
+        # Find pandoc executable (bundled or system)
+        pandoc_exe = self.find_pandoc()
+        
         cmd = [
-            "pandoc",
+            pandoc_exe,
             input_file,
             "--from", "markdown",
             "--to", "html5",
@@ -315,6 +324,17 @@ class PDFConverterApp:
         
         with open(html_file, 'w', encoding='utf-8') as f:
             f.write(html_content)
+    
+    def find_pandoc(self):
+        """Find pandoc executable (bundled or system)"""
+        # First check if running as bundled exe with pandoc included
+        if getattr(sys, 'frozen', False):
+            bundled_pandoc = os.path.join(sys._MEIPASS, "pandoc.exe" if sys.platform == 'win32' else "pandoc")
+            if os.path.exists(bundled_pandoc):
+                return bundled_pandoc
+        
+        # Fall back to system pandoc
+        return "pandoc"
     
     def find_chrome(self):
         """Find Chrome installation"""

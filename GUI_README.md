@@ -77,8 +77,12 @@ pip install pyinstaller
 
 ### Windows
 
+**Prerequisites**: Install Pandoc first to bundle it with the executable
 ```batch
-cd templates
+# Install Pandoc (if not already installed)
+# Download from: https://pandoc.org/installing.html
+
+# Build the executable
 build_exe.bat
 ```
 
@@ -86,8 +90,13 @@ The executable will be created at: `dist\PDF-Converter.exe`
 
 ### Linux/Mac
 
+**Prerequisites**: Install Pandoc first to bundle it with the executable
 ```bash
-cd templates
+# Install Pandoc (if not already installed)
+# Ubuntu/Debian: sudo apt install pandoc
+# Mac: brew install pandoc
+
+# Build the executable
 chmod +x build_exe.sh
 ./build_exe.sh
 ```
@@ -96,13 +105,22 @@ The executable will be created at: `dist/PDF-Converter`
 
 ## Build Options
 
-The build script creates a **single-file executable** that includes:
+The build script creates a **standalone, portable executable** that includes:
 - ✅ All Python code
-- ✅ Embedded CSS file
-- ✅ Embedded logo image
-- ✅ All dependencies
+- ✅ Embedded CSS file (style.css from current directory)
+- ✅ Embedded logo image (logo.png from current directory)
+- ✅ All Python dependencies
+- ✅ Pandoc binary (if found during build)
 
-You can distribute just the `.exe` file to users who don't have Python installed!
+You can distribute just the `.exe` file to users who don't have Python or Pandoc installed!
+
+### What's Bundled
+
+The executable is now **truly standalone** and portable:
+- **Defaults to local files**: CSS and logo automatically use files from the current directory
+- **Auto-updating output**: When you select a new input file, the output path updates automatically
+- **Bundled Pandoc**: If Pandoc is installed when building, it's included in the .exe
+- **No external dependencies** (except Chrome/wkhtmltopdf for PDF generation)
 
 ## Advanced Build Options
 
@@ -154,11 +172,17 @@ To distribute your application:
 2. **Test it** on a clean machine (without Python)
 3. **Distribute** the `dist/PDF-Converter.exe` file
 
-The .exe is self-contained and includes everything except:
-- Pandoc (users must install separately)
-- Chrome/wkhtmltopdf (for PDF generation)
+The .exe is self-contained and portable. It includes:
+- ✅ Python runtime
+- ✅ All GUI code
+- ✅ Default CSS and logo files
+- ✅ Pandoc binary (if it was installed during build)
 
-You can create an installer that bundles these dependencies using tools like:
+Users only need to install Chrome or wkhtmltopdf for PDF generation (Chromium works too).
+
+**Note**: If Pandoc was NOT found during the build, end users will need to install Pandoc separately. To create a fully standalone executable, make sure Pandoc is installed before running the build script.
+
+You can create an installer that bundles Chrome/wkhtmltopdf using tools like:
 - Inno Setup (Windows)
 - NSIS (Windows)
 - createinstaller (Mac)
